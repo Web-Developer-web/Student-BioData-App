@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Hi Tech School of the Future{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'student_app/css/frontend.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{% url 'student_app:student_list' %}">
+        <span class="brand-badge">HT</span>
+        <div>
+          <div class="brand-title">Hi Tech School of the Future</div>
+          <div class="brand-sub">Student Biodata Portal</div>
+        </div>
+      </a>
+
+      <button type="button" id="navToggle" class="nav-toggle" aria-expanded="false">Menu</button>
+
+      <nav id="navActions" class="nav-actions">
+        {% if user.is_authenticated %}
+          <span class="user-pill">{{ user.username }}</span>
+          <a class="btn btn-outline btn-sm" href="{% url 'student_app:student_list' %}">Students</a>
+          {% if perms.student_app.add_studentbiodata %}
+            <a class="btn btn-primary btn-sm" href="{% url 'student_app:student_add' %}">+ Add Student</a>
+          {% endif %}
+          <form method="post" action="{% url 'student_app:logout' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline btn-sm">Sign Out</button>
+          </form>
+        {% else %}
+          <a class="btn btn-outline btn-sm" href="{% url 'student_app:login' %}">Sign In</a>
+          <a class="btn btn-primary btn-sm" href="{% url 'student_app:signup' %}">Sign Up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      <div class="alerts">
+        {% for message in messages %}
+          <div class="alert">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{% static 'student_app/js/frontend.js' %}"></script>
+</body>
+</html>

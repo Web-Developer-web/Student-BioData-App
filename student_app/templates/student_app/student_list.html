@@ -1,0 +1,88 @@
+{% extends "student_app/base.html" %}
+{% block title %}Student Biodata | Hi Tech School of the Future{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Student Biodata</h1>
+    <p>Hi Tech School of the Future &middot; {{ total_count }} total records</p>
+  </div>
+  {% if perms.student_app.add_studentbiodata %}
+    <a href="{% url 'student_app:student_add' %}" class="btn btn-primary">+ Add Student</a>
+  {% endif %}
+</div>
+
+<form method="get" class="filter-bar">
+  <input type="text" name="q" value="{{ search_q }}" class="form-control" placeholder="Search name, father name, Form-B/CNIC, course...">
+  <select name="gender" class="form-select">
+    <option value="">All Genders</option>
+    <option value="Male" {% if selected_gender == "Male" %}selected{% endif %}>Male</option>
+    <option value="Female" {% if selected_gender == "Female" %}selected{% endif %}>Female</option>
+    <option value="Other" {% if selected_gender == "Other" %}selected{% endif %}>Other</option>
+  </select>
+  <input type="text" name="class" value="{{ selected_class }}" class="form-control" placeholder="Filter by class">
+  <button type="submit" class="btn btn-outline">Filter</button>
+</form>
+
+{% if not perms.student_app.view_studentbiodata %}
+  <div class="card">
+    <h2 style="margin-top:0;">Authorization Required</h2>
+    <p style="color:var(--muted); margin-bottom:0;">
+      You are signed in, but your account lacks <strong>view_studentbiodata</strong> permission. Assign permissions to your user or group in Django Admin.
+    </p>
+  </div>
+{% elif students %}
+  <div class="student-grid">
+    {% for student in students %}
+      <article class="student-card">
+        <div>
+          <div class="student-top">
+            {% if student.photo %}
+              <img src="{{ student.photo.url }}" alt="{{ student.student_name }}" class="avatar">
+            {% else %}
+              <div class="avatar-placeholder">{{ student.student_name|slice:":1"|upper }}</div>
+            {% endif %}
+            <div>
+              <h2 style="margin:0; font-size:1.1rem;">{{ student.student_name }}</h2>
+              <div style="font-size:0.85rem; color:var(--muted);">Father: {{ student.father_name }}</div>
+            </div>
+          </div>
+
+          <ul class="meta-list">
+            <li><strong>Class:</strong> {{ student.student_class }}{% if student.course %} &middot; {{ student.course }}{% endif %}</li>
+            <li><strong>Form-B / CNIC:</strong> {{ student.form_b_or_cnic_no }}</li>
+            <li><strong>Gender:</strong> {{ student.gender }} &middot; <strong>Contact:</strong> {{ student.contact_no }}</li>
+            <li><strong>School:</strong> {{ student.school_name }}</li>
+          </ul>
+        </div>
+
+        <div class="card-actions">
+          <a href="{% url 'student_app:student_detail' student.pk %}" class="btn btn-outline btn-sm">View</a>
+          {% if perms.student_app.change_studentbiodata %}
+            <a href="{% url 'student_app:student_edit' student.pk %}" class="btn btn-outline btn-sm">Edit</a>
+          {% endif %}
+          {% if perms.student_app.delete_studentbiodata %}
+            <a href="{% url 'student_app:student_delete' student.pk %}" class="btn btn-danger btn-sm" data-confirm-delete="{{ student.student_name }}">Delete</a>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  {% if is_paginated %}
+    <div class="pagination">
+      {% if page_obj.has_previous %}
+        <a class="btn btn-outline btn-sm" href="?page={{ page_obj.previous_page_number }}&q={{ search_q }}&gender={{ selected_gender }}&class={{ selected_class }}">Previous</a>
+      {% endif %}
+      <span style="font-size:0.9rem; color:var(--muted);">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a class="btn btn-outline btn-sm" href="?page={{ page_obj.next_page_number }}&q={{ search_q }}&gender={{ selected_gender }}&class={{ selected_class }}">Next</a>
+      {% endif %}
+    </div>
+  {% endif %}
+{% else %}
+  <div class="card">
+    <p style="margin:0; color:var(--muted);">No student biodata records found.</p>
+  </div>
+{% endif %}
+{% endblock %}

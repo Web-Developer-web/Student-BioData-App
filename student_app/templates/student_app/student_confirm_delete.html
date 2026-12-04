@@ -1,0 +1,17 @@
+{% extends "student_app/base.html" %}
+{% block title %}Delete {{ student.student_name }} | Hi Tech School of the Future{% endblock %}
+
+{% block content %}
+<div class="card auth-box">
+  <h1 style="margin-top:0;">Delete Student Biodata</h1>
+  <p style="color:var(--muted);">
+    Are you sure you want to permanently delete the record for <strong>{{ student.student_name }}</strong> ({{ student.student_class }} &middot; {{ student.school_name }})?
+  </p>
+
+  <form method="post" style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1.25rem;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    <a href="{% url 'student_app:student_detail' student.pk %}" class="btn btn-outline">Cancel</a>
+  </form>
+</div>
+{% endblock %}

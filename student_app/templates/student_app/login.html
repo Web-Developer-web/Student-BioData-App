@@ -1,0 +1,39 @@
+{% extends "student_app/base.html" %}
+{% block title %}Sign In | Hi Tech School of the Future{% endblock %}
+
+{% block content %}
+<div class="card auth-box">
+  <h1 style="margin-top:0;">Sign In</h1>
+  <p style="color:var(--muted); margin-top:0;">Sign in to manage student biodata.</p>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="field-error" style="margin-bottom:0.75rem;">{{ form.non_field_errors|striptags }}</div>
+    {% endif %}
+
+    {% for field in form %}
+      <div class="field-group" style="margin-bottom:0.9rem;">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        <input
+          type="{{ field.field.widget.input_type|default:'text' }}"
+          name="{{ field.html_name }}"
+          id="{{ field.id_for_label }}"
+          value="{{ field.value|default:'' }}"
+          class="form-control"
+          required
+        >
+        {% if field.errors %}
+          <div class="field-error">{{ field.errors|striptags }}</div>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <button type="submit" class="btn btn-primary" style="width:100%; margin-top:0.5rem;">Sign In</button>
+  </form>
+
+  <p style="margin-top:1rem; font-size:0.9rem; color:var(--muted);">
+    Need an account? <a href="{% url 'student_app:signup' %}">Sign up</a>
+  </p>
+</div>
+{% endblock %}

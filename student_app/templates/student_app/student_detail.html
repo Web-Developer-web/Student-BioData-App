@@ -1,0 +1,47 @@
+{% extends "student_app/base.html" %}
+{% block title %}{{ student.student_name }} | Hi Tech School of the Future{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ student.student_name }}</h1>
+    <p>{{ student.school_name }}</p>
+  </div>
+  <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+    <a href="{% url 'student_app:student_list' %}" class="btn btn-outline">Back</a>
+    {% if perms.student_app.change_studentbiodata %}
+      <a href="{% url 'student_app:student_edit' student.pk %}" class="btn btn-primary">Edit</a>
+    {% endif %}
+    {% if perms.student_app.delete_studentbiodata %}
+      <a href="{% url 'student_app:student_delete' student.pk %}" class="btn btn-danger">Delete</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="detail-layout">
+    <div>
+      {% if student.photo %}
+        <img src="{{ student.photo.url }}" alt="{{ student.student_name }}" class="detail-photo">
+      {% else %}
+        <div class="avatar-placeholder" style="width:100%; aspect-ratio:1/1; font-size:3rem;">{{ student.student_name|slice:":1"|upper }}</div>
+      {% endif %}
+    </div>
+
+    <div>
+      <ul class="meta-list" style="margin-top:0; font-size:0.98rem;">
+        <li><strong>Student Name:</strong> {{ student.student_name }}</li>
+        <li><strong>Father Name:</strong> {{ student.father_name }}</li>
+        <li><strong>Gender:</strong> {{ student.gender }}</li>
+        <li><strong>Form-B / CNIC No:</strong> {{ student.form_b_or_cnic_no }}</li>
+        <li><strong>Class:</strong> {{ student.student_class }}</li>
+        <li><strong>Course:</strong> {{ student.course|default:"-" }}</li>
+        <li><strong>School Name:</strong> {{ student.school_name }}</li>
+        <li><strong>Contact No:</strong> {{ student.contact_no }}</li>
+        <li><strong>Email Address:</strong> {{ student.email_address|default:"-" }}</li>
+        <li><strong>Address:</strong> {{ student.address }}</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
